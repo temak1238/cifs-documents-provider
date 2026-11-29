@@ -169,6 +169,10 @@
     <string name="notification_channel_name_provider">File Open</string>
     <string name="notification_title_provider">Opening file</string>
     <string name="notification_channel_name_send">Data Transfer</string>
+    <string name="notification_channel_name_prefetch">Thumbnail prefetch</string>
+    <string name="notification_title_prefetch">Loading thumbnails: %1$s</string>
+    <string name="notification_title_prefetch_done">Thumbnails ready: %1$s</string>
+    <string name="notification_text_prefetch">%1$d / %2$d</string>
     <string name="notification_title_send_completed">Completed</string>
     
     <!-- Theme Enum -->

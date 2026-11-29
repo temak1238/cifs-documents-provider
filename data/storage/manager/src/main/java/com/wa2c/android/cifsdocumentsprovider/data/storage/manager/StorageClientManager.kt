@@ -26,6 +26,10 @@ import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.launch
 import java.io.File
 import java.io.FileOutputStream
+import com.wa2c.android.cifsdocumentsprovider.common.values.ThumbnailPrefetchProgress
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.asStateFlow
+import java.util.concurrent.atomic.AtomicInteger
 import javax.inject.Inject
 import javax.inject.Singleton
 
@@ -215,6 +219,10 @@ class StorageClientManager @Inject constructor(
         }
     }
 
+    private val _prefetchProgress = MutableStateFlow<ThumbnailPrefetchProgress?>(null)
+    /** Thumbnail prefetch progress, null if not running (fork addition) */
+    val prefetchProgress = _prefetchProgress.asStateFlow()
+
     private val prefetchScope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
     private var prefetchJob: Job? = null
     private var prefetchParentUri: String? = null
@@ -236,17 +244,23 @@ class StorageClientManager @Inject constructor(
         }
         if (images.isEmpty()) return
         prefetchParentUri = parentUri
+        val folderName = parentUri.trimEnd('/').substringAfterLast('/')
         prefetchJob = prefetchScope.launch {
-            logD("Thumbnail prefetch start: ${images.size} files, parallelism=$parallelism, uri=$parentUri")
+            // Only files that are not cached yet (local check, no network)
+            val missing = images.filter { (request, file) -> !thumbnailCacheManager.contains(thumbnailKey(request, file)) }
+            logD("Thumbnail prefetch start: ${missing.size}/${images.size} files, parallelism=$parallelism, uri=$parentUri")
+            if (missing.isEmpty()) return@launch
+            val total = missing.size
+            val done = AtomicInteger(0)
+            _prefetchProgress.value = ThumbnailPrefetchProgress(folderName, 0, total)
             val queue = Channel<Pair<StorageRequest, StorageFile>>(Channel.UNLIMITED)
-            images.forEach { queue.trySend(it) }
+            missing.forEach { queue.trySend(it) }
             queue.close()
             coroutineScope {
                 repeat(parallelism) {
                     launch {
                         for ((request, file) in queue) {
                             val key = thumbnailKey(request, file)
-                            if (thumbnailCacheManager.contains(key)) continue
                             try {
                                 thumbnailCacheManager.getOrCreateImage(key) { temp ->
                                     readToFile(request, temp)
@@ -256,10 +270,13 @@ class StorageClientManager @Inject constructor(
                             } catch (e: Exception) {
                                 logE(e)
                             }
+                            currentCoroutineContext().ensureActive() // no stale progress after cancel
+                            _prefetchProgress.value = ThumbnailPrefetchProgress(folderName, done.incrementAndGet(), total)
                         }
                     }
                 }
             }
+            _prefetchProgress.value = ThumbnailPrefetchProgress(folderName, total, total, finished = true)
             logD("Thumbnail prefetch done: uri=$parentUri")
         }
     }
@@ -270,5 +287,6 @@ class StorageClientManager @Inject constructor(
         prefetchJob?.cancel()
         prefetchJob = null
         prefetchParentUri = null
+        if (_prefetchProgress.value?.finished == false) _prefetchProgress.value = null
     }
 }

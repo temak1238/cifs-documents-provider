@@ -29,6 +29,9 @@ const val NOTIFICATION_CHANNEL_ID_SEND = "notification_channel_send"
 const val NOTIFICATION_ID_SEND = 100
 const val NOTIFICATION_CHANNEL_ID_PROVIDER = "notification_channel_provider"
 const val NOTIFICATION_ID_PROVIDER = 101
+// Fork: thumbnail prefetch progress
+const val NOTIFICATION_CHANNEL_ID_PREFETCH = "notification_channel_fork_prefetch"
+const val NOTIFICATION_ID_PREFETCH = 102
 
 const val DEFAULT_FTPS_IMPLICIT_PORT = 990
 

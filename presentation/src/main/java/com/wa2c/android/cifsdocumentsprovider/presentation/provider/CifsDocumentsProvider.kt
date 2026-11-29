@@ -36,6 +36,8 @@ import com.wa2c.android.cifsdocumentsprovider.presentation.ext.createAuthenticat
 import com.wa2c.android.cifsdocumentsprovider.presentation.provideStorageRepository
 import com.wa2c.android.cifsdocumentsprovider.presentation.worker.ProviderWorker
 import com.wa2c.android.cifsdocumentsprovider.presentation.worker.WorkerLifecycleOwner
+import com.wa2c.android.cifsdocumentsprovider.presentation.worker.PrefetchNotification
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
@@ -117,6 +119,15 @@ class CifsDocumentsProvider : DocumentsProvider() {
         lifecycleOwner.lifecycleScope.launch {
             storageRepository.showNotification.collectIn(lifecycleOwner) {
                 updateWorker(it)
+            }
+        }
+
+        // Fork: thumbnail prefetch progress notification (throttled)
+        lifecycleOwner.lifecycleScope.launch {
+            val notification = PrefetchNotification(providerContext)
+            storageRepository.thumbnailPrefetchProgress.collect {
+                notification.update(it)
+                delay(PREFETCH_NOTIFICATION_INTERVAL_MS)
             }
         }
 
@@ -433,6 +444,8 @@ class CifsDocumentsProvider : DocumentsProvider() {
     }
 
     companion object {
+        /** Fork: minimum interval between prefetch notification updates */
+        private const val PREFETCH_NOTIFICATION_INTERVAL_MS = 500L
 
         private val DEFAULT_ROOT_PROJECTION: Array<String> = arrayOf(
             DocumentsContract.Root.COLUMN_ROOT_ID,

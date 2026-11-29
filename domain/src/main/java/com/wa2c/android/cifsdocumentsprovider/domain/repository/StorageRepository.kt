@@ -49,6 +49,9 @@ class StorageRepository @Inject internal constructor(
     private val _openUriList = MutableStateFlow<List<String>>(emptyList())
     val openUriList = _openUriList.asStateFlow()
 
+    /** Thumbnail prefetch progress (fork addition) */
+    val thumbnailPrefetchProgress = storageClientManager.prefetchProgress
+
     /** Show notification  */
     val showNotification: Flow<Boolean> = openUriList.map {
         it.isNotEmpty() && appPreferences.useForegroundFlow.first()

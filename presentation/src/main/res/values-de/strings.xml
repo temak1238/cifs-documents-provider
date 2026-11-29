@@ -3,4 +3,7 @@
 <resources>
     <string name="settings_thumbnail_prefetch">Vorschaubilder parallel vorladen\n(0 = aus)</string>
     <string name="settings_clear_thumbnail_cache">Vorschaubild-Cache leeren (%1$s)</string>
+    <string name="notification_channel_name_prefetch">Vorschaubilder vorladen</string>
+    <string name="notification_title_prefetch">Vorschaubilder werden geladen: %1$s</string>
+    <string name="notification_title_prefetch_done">Vorschaubilder fertig: %1$s</string>
 </resources>
