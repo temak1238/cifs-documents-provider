@@ -19,6 +19,9 @@ import com.wa2c.android.cifsdocumentsprovider.presentation.ext.Language
 import com.wa2c.android.cifsdocumentsprovider.common.values.OPEN_FILE_LIMIT_DEFAULT
 import com.wa2c.android.cifsdocumentsprovider.common.values.OPEN_FILE_LIMIT_MAX
 import com.wa2c.android.cifsdocumentsprovider.common.values.OPEN_FILE_LIMIT_MIN
+import com.wa2c.android.cifsdocumentsprovider.common.values.THUMBNAIL_PREFETCH_DEFAULT
+import com.wa2c.android.cifsdocumentsprovider.common.values.THUMBNAIL_PREFETCH_MAX
+import com.wa2c.android.cifsdocumentsprovider.common.values.THUMBNAIL_PREFETCH_MIN
 import com.wa2c.android.cifsdocumentsprovider.common.values.UiTheme
 import com.wa2c.android.cifsdocumentsprovider.presentation.R
 import com.wa2c.android.cifsdocumentsprovider.presentation.ext.getLabel
@@ -33,6 +36,7 @@ internal fun SettingsList(
     theme: MutableState<UiTheme>,
     language: MutableState<Language>,
     openFileLimit: MutableState<Int>,
+    thumbnailPrefetch: MutableState<Int>,
     useForeground: MutableState<Boolean>,
     useAsLocal: MutableState<Boolean>,
     thumbnailCacheSize: State<Long>,
@@ -69,6 +73,14 @@ internal fun SettingsList(
                 value = openFileLimit,
                 maxValue = OPEN_FILE_LIMIT_MAX,
                 minValue = OPEN_FILE_LIMIT_MIN,
+            )
+
+            // Parallel thumbnail prefetch (fork addition)
+            SettingsInputNumberItem(
+                text = stringResource(id = R.string.settings_thumbnail_prefetch),
+                value = thumbnailPrefetch,
+                maxValue = THUMBNAIL_PREFETCH_MAX,
+                minValue = THUMBNAIL_PREFETCH_MIN,
             )
 
             // Use Foreground Service
@@ -152,6 +164,7 @@ private fun SettingsListPreview() {
             theme = remember { mutableStateOf(UiTheme.DEFAULT) },
             language = remember { mutableStateOf(Language.default) },
             openFileLimit = remember { mutableIntStateOf(OPEN_FILE_LIMIT_DEFAULT) },
+            thumbnailPrefetch = remember { mutableIntStateOf(THUMBNAIL_PREFETCH_DEFAULT) },
             useForeground = remember { mutableStateOf(false) },
             useAsLocal = remember { mutableStateOf(false) },
             thumbnailCacheSize = remember { mutableStateOf(0L) },

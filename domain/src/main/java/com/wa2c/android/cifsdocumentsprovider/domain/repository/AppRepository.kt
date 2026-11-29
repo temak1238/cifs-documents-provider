@@ -67,6 +67,12 @@ class AppRepository @Inject internal constructor(
     /** Open File limit */
     val openFileLimitFlow = appPreferences.openFileLimitFlow
 
+    /** Parallel thumbnail prefetch (fork addition) */
+    val thumbnailPrefetchFlow = appPreferences.thumbnailPrefetchFlow
+
+    /** Parallel thumbnail prefetch (fork addition) */
+    suspend fun setThumbnailPrefetch(value: Int) = appPreferences.setThumbnailPrefetch(value)
+
     /** Open File limit */
     suspend fun setOpenFileLimit(value: Int) = appPreferences.setOpenFileLimit(value)
 

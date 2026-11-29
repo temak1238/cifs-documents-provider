@@ -71,6 +71,12 @@ class SettingsViewModel @Inject constructor(
     /** Open file limit */
     fun setOpenFileLimit(value: Int) = launch { appRepository.setOpenFileLimit(value) }
 
+    /** Parallel thumbnail prefetch (fork addition) */
+    val thumbnailPrefetchFlow = appRepository.thumbnailPrefetchFlow
+
+    /** Parallel thumbnail prefetch (fork addition) */
+    fun setThumbnailPrefetch(value: Int) = launch { appRepository.setThumbnailPrefetch(value) }
+
     /** Use as local */
     val useAsLocalFlow = appRepository.useAsLocalFlow
 

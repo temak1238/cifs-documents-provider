@@ -112,17 +112,27 @@ class StorageRepository @Inject internal constructor(
         return withContext(dispatcher) {
             storageClientManager.cancelThumbnailLoading()
             if (parentDocumentId.isRoot) {
+                storageClientManager.cancelPrefetch()
                 connectionSettingDao.getList().firstOrNull()?.mapNotNull { entity ->
                     entity.toItem()
                 } ?: emptyList()
             } else {
                 val request = getStorageRequest(parentDocumentId) ?: return@withContext emptyList()
-                runFileBlocking(request) {
+                val children = runFileBlocking(request) {
                     storageClientManager.getChildren(request).mapNotNull {
                         val documentId = DocumentId.fromConnection(request.connection, it) ?: return@mapNotNull null
-                        it.toModel(documentId)
+                        documentId to it
                     }
                 }
+                // Fork: prefetch thumbnails in parallel (same request construction as openDocumentThumbnail)
+                storageClientManager.prefetchThumbnails(
+                    parentUri = request.uri,
+                    targets = children.filter { !it.second.isDirectory }.map { (documentId, file) ->
+                        request.connection.toStorageRequest(documentId.path) to file
+                    },
+                    parallelism = appPreferences.thumbnailPrefetchFlow.first(),
+                )
+                children.map { (documentId, file) -> file.toModel(documentId) }
             }
         }
     }

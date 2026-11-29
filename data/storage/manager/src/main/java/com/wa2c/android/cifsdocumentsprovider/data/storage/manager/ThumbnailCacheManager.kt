@@ -54,6 +54,12 @@ class ThumbnailCacheManager @Inject internal constructor(
         return digest.joinToString("") { "%02x".format(it) }
     }
 
+    /** True if a thumbnail (or the "no thumbnail" marker) is cached. */
+    fun contains(key: String): Boolean {
+        val file = fileOf(key)
+        return (file.isFile && file.length() > 0L) || noneMarkerOf(key).exists()
+    }
+
     /** Open a cached thumbnail, or null if not cached. */
     fun open(key: String): ParcelFileDescriptor? {
         val file = fileOf(key)

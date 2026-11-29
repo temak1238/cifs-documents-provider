@@ -12,6 +12,7 @@ import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.datastore.preferences.preferencesDataStoreFile
 import com.wa2c.android.cifsdocumentsprovider.common.values.HostSortType
 import com.wa2c.android.cifsdocumentsprovider.common.values.OPEN_FILE_LIMIT_DEFAULT
+import com.wa2c.android.cifsdocumentsprovider.common.values.THUMBNAIL_PREFETCH_DEFAULT
 import com.wa2c.android.cifsdocumentsprovider.common.values.UiTheme
 import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.flow.Flow
@@ -53,6 +54,12 @@ class AppPreferencesDataStore @Inject constructor(
 
     /** Open File limit */
     suspend fun setOpenFileLimit(value: Int) = dataStore.setValue(PREFKEY_OPEN_FILE_LIMIT, value)
+
+    /** Parallel thumbnail prefetch (fork addition, 0 = disabled) */
+    val thumbnailPrefetchFlow: Flow<Int> = dataStore.data.map { it[PREFKEY_THUMBNAIL_PREFETCH] ?: THUMBNAIL_PREFETCH_DEFAULT }
+
+    /** Parallel thumbnail prefetch (fork addition) */
+    suspend fun setThumbnailPrefetch(value: Int) = dataStore.setValue(PREFKEY_THUMBNAIL_PREFETCH, value)
 
     /** Use as local */
     val useAsLocalFlow: Flow<Boolean> = dataStore.data.map { it[PREFKEY_USE_AS_LOCAL] ?: false  }
@@ -98,6 +105,7 @@ class AppPreferencesDataStore @Inject constructor(
         private val PREFKEY_HOST_SORT_TYPE = intPreferencesKey("prefkey_host_sort_type")
         private val PREFKEY_UI_THEME = stringPreferencesKey("prefkey_ui_theme")
         private val PREFKEY_OPEN_FILE_LIMIT = intPreferencesKey("prefkey_open_file_limit")
+        private val PREFKEY_THUMBNAIL_PREFETCH = intPreferencesKey("prefkey_fork_thumbnail_prefetch")
         private val PREFKEY_USE_AS_LOCAL = booleanPreferencesKey("prefkey_use_as_local")
         private val PREFKEY_USE_FOREGROUND = booleanPreferencesKey("prefkey_use_foreground")
     }

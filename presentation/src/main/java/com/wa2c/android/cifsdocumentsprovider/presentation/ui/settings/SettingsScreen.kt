@@ -43,6 +43,7 @@ import com.mikepenz.aboutlibraries.ui.compose.LibrariesContainer
 import com.mikepenz.aboutlibraries.ui.compose.LibraryDefaults
 import com.mikepenz.aboutlibraries.ui.compose.libraryColors
 import com.wa2c.android.cifsdocumentsprovider.common.values.OPEN_FILE_LIMIT_DEFAULT
+import com.wa2c.android.cifsdocumentsprovider.common.values.THUMBNAIL_PREFETCH_DEFAULT
 import com.wa2c.android.cifsdocumentsprovider.common.values.UiTheme
 import com.wa2c.android.cifsdocumentsprovider.domain.model.KnownHost
 import com.wa2c.android.cifsdocumentsprovider.domain.model.RemoteConnection
@@ -96,6 +97,10 @@ fun SettingsScreen(
         openFileLimit = MutableStateAdapter(
             state = viewModel.openFileLimitFlow.collectAsStateWithLifecycle(initialValue = OPEN_FILE_LIMIT_DEFAULT),
             mutate = viewModel::setOpenFileLimit,
+        ),
+        thumbnailPrefetch = MutableStateAdapter(
+            state = viewModel.thumbnailPrefetchFlow.collectAsStateWithLifecycle(initialValue = THUMBNAIL_PREFETCH_DEFAULT),
+            mutate = viewModel::setThumbnailPrefetch,
         ),
         useForeground = MutableStateAdapter(
             state = viewModel.useForegroundFlow.collectAsStateWithLifecycle(initialValue = false),
@@ -171,6 +176,7 @@ private fun SettingsScreenContainer(
     theme: MutableState<UiTheme>,
     language: MutableState<Language>,
     openFileLimit: MutableState<Int>,
+    thumbnailPrefetch: MutableState<Int>,
     useForeground:  MutableState<Boolean>,
     useAsLocal:  MutableState<Boolean>,
     knownHosts: State<List<KnownHost>>,
@@ -236,6 +242,7 @@ private fun SettingsScreenContainer(
                     theme = theme,
                     language = language,
                     openFileLimit = openFileLimit,
+                    thumbnailPrefetch = thumbnailPrefetch,
                     useForeground = useForeground,
                     useAsLocal = useAsLocal,
                     thumbnailCacheSize = thumbnailCacheSize,
@@ -277,6 +284,7 @@ private fun SettingsScreenContainerPreview() {
             theme = remember { mutableStateOf(UiTheme.DEFAULT) },
             language = remember { mutableStateOf(Language.default) },
             openFileLimit = remember { mutableIntStateOf(OPEN_FILE_LIMIT_DEFAULT) },
+            thumbnailPrefetch = remember { mutableIntStateOf(THUMBNAIL_PREFETCH_DEFAULT) },
             useForeground = remember { mutableStateOf(false) },
             useAsLocal = remember { mutableStateOf(false) },
             knownHosts = remember { mutableStateOf(emptyList()) },
