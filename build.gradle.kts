@@ -7,8 +7,10 @@ val applicationId by extra ("com.wa2c.android.cifsdocumentsprovider")
 val javaVersion by extra (JavaVersion.VERSION_21)
 val androidCompileSdk by extra (35)
 val androidMinSdk by extra (26)
-val appVersionName by extra ("2.4.0")
-val appVersionCode by extra (31)
+val appVersionName by extra ("2.4.0-cache.1")
+val appVersionCode by extra (1001)
+// Fork: separate package so it can be installed next to the original app
+val forkIdSuffix by extra (".cached")
 
 plugins {
     alias(libs.plugins.kotlin.android) apply false

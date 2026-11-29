@@ -1,3 +1,5 @@
+import java.util.Properties
+
 plugins {
     alias(libs.plugins.android.application)
     alias(libs.plugins.kotlin.android)
@@ -11,6 +13,7 @@ val androidCompileSdk: Int by rootProject.extra
 val androidMinSdk: Int by rootProject.extra
 val appVersionName: String by rootProject.extra
 val appVersionCode: Int by rootProject.extra
+val forkIdSuffix: String by rootProject.extra
 
 android {
     compileSdk = androidCompileSdk
@@ -22,6 +25,7 @@ android {
 
     defaultConfig {
         applicationId = applicationId
+        applicationIdSuffix = forkIdSuffix
         minSdk = androidMinSdk
         targetSdk = androidCompileSdk
         versionCode = appVersionCode
@@ -32,6 +36,25 @@ android {
         base.archivesName.set("CIFSDocumentsProvider-${versionName}")
     }
 
+    signingConfigs  {
+        getByName("debug") {
+            storeFile = file("$rootDir/debug.keystore")
+        }
+        // Fork: release signing, passwords from external file (-PsigningProps=<path>)
+        val signingPropsPath = project.findProperty("signingProps") as String?
+        if (signingPropsPath != null) {
+            val props = Properties().apply {
+                file(signingPropsPath).inputStream().use { load(it) }
+            }
+            create("release") {
+                storeFile = file(props.getProperty("storeFile"))
+                storePassword = props.getProperty("storePassword")
+                keyAlias = props.getProperty("keyAlias")
+                keyPassword = props.getProperty("keyPassword")
+            }
+        }
+    }
+
     buildTypes {
         debug {
             versionNameSuffix = "D"
@@ -39,12 +62,7 @@ android {
         release {
             isMinifyEnabled = false
             proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
-        }
-    }
-
-    signingConfigs  {
-        getByName("debug") {
-            storeFile = file("$rootDir/debug.keystore")
+            signingConfigs.findByName("release")?.let { signingConfig = it }
         }
     }
 

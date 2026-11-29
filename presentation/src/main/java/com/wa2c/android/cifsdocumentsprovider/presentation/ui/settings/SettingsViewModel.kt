@@ -40,6 +40,23 @@ class SettingsViewModel @Inject constructor(
      */
     fun initialize() {
         updateKnownHosts()
+        updateThumbnailCacheSize()
+    }
+
+    private val _thumbnailCacheSizeFlow = MutableStateFlow(0L)
+    /** Thumbnail cache size in bytes (fork addition) */
+    val thumbnailCacheSizeFlow = _thumbnailCacheSizeFlow.asStateFlow()
+
+    private fun updateThumbnailCacheSize() {
+        launch { _thumbnailCacheSizeFlow.emit(appRepository.getThumbnailCacheSize()) }
+    }
+
+    /** Clear thumbnail cache (fork addition) */
+    fun clearThumbnailCache() {
+        launch {
+            appRepository.clearThumbnailCache()
+            updateThumbnailCacheSize()
+        }
     }
 
     /** UI Theme */

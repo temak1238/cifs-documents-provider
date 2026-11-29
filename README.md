@@ -1,3 +1,16 @@
+> **Fork with persistent thumbnail cache**
+>
+> This is a fork of [wa2c/cifs-documents-provider](https://github.com/wa2c/cifs-documents-provider).
+> Additions:
+> - Thumbnails (image / audio / video) are generated once (512 px JPEG) and stored in a disk cache
+>   (max. 200 MB, least recently used entries are removed). Opening a folder again does not
+>   download the original files again. Changed files get a new thumbnail automatically
+>   (key includes size and modification time).
+> - Settings: "Clear thumbnail cache" shows the current cache size.
+> - Separate package `com.wa2c.android.cifsdocumentsprovider.cached`, can be installed next to the original app.
+>
+> Install / update via [Obtainium](https://github.com/ImranR98/Obtainium) using this repository URL.
+
 CIFS Documents Provider
 =======================
 

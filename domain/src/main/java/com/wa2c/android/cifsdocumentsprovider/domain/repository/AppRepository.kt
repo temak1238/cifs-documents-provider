@@ -20,6 +20,7 @@ import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.withContext
+import com.wa2c.android.cifsdocumentsprovider.data.storage.manager.ThumbnailCacheManager
 import javax.inject.Inject
 import javax.inject.Singleton
 
@@ -30,10 +31,17 @@ import javax.inject.Singleton
 class AppRepository @Inject internal constructor(
     private val appPreferences: AppPreferencesDataStore,
     private val sshKeyManager: SshKeyManager,
+    private val thumbnailCacheManager: ThumbnailCacheManager,
     private val connectionSettingDao: ConnectionSettingDao,
     private val connectionIO: ConnectionIO,
     @IoDispatcher private val dispatcher: CoroutineDispatcher,
 ) {
+    /** Thumbnail cache size in bytes (fork addition) */
+    suspend fun getThumbnailCacheSize(): Long = withContext(dispatcher) { thumbnailCacheManager.size() }
+
+    /** Clear thumbnail cache (fork addition) */
+    suspend fun clearThumbnailCache() = withContext(dispatcher) { thumbnailCacheManager.clear() }
+
     /** Connection flow */
     val connectionListFlow = connectionSettingDao.getList().map { list ->
         list.map { it.toIndexModel() }

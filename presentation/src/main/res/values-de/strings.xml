@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Fork: German strings for fork additions only (other strings fall back to English) -->
+<resources>
+    <string name="settings_clear_thumbnail_cache">Vorschaubild-Cache leeren (%1$s)</string>
+</resources>

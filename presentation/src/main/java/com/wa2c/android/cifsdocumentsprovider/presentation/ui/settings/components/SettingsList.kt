@@ -7,6 +7,8 @@ import android.provider.Settings
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.MutableState
+import androidx.compose.runtime.State
+import android.text.format.Formatter
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -33,6 +35,8 @@ internal fun SettingsList(
     openFileLimit: MutableState<Int>,
     useForeground: MutableState<Boolean>,
     useAsLocal: MutableState<Boolean>,
+    thumbnailCacheSize: State<Long>,
+    onClearThumbnailCache: () -> Unit,
     onShowKnownHosts: () -> Unit,
     onShowLibraries: () -> Unit,
     onStartIntent: (Intent) -> Unit,
@@ -78,6 +82,16 @@ internal fun SettingsList(
                 text = stringResource(id = R.string.settings_set_use_as_local),
                 checked = useAsLocal,
             )
+
+            // Clear thumbnail cache (fork addition)
+            SettingsItem(
+                text = stringResource(
+                    id = R.string.settings_clear_thumbnail_cache,
+                    Formatter.formatShortFileSize(context, thumbnailCacheSize.value),
+                ),
+            ) {
+                onClearThumbnailCache()
+            }
 
             TitleItem(text = stringResource(R.string.settings_section_transfer))
 
@@ -140,6 +154,8 @@ private fun SettingsListPreview() {
             openFileLimit = remember { mutableIntStateOf(OPEN_FILE_LIMIT_DEFAULT) },
             useForeground = remember { mutableStateOf(false) },
             useAsLocal = remember { mutableStateOf(false) },
+            thumbnailCacheSize = remember { mutableStateOf(0L) },
+            onClearThumbnailCache = {},
             onShowKnownHosts = {},
             onShowLibraries = {},
             onStartIntent = {},

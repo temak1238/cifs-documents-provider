@@ -106,6 +106,8 @@ fun SettingsScreen(
             mutate = viewModel::setUseAsLocal,
         ),
         knownHosts = viewModel.knownHostsFlow.collectAsStateWithLifecycle(emptyList()),
+        thumbnailCacheSize = viewModel.thumbnailCacheSizeFlow.collectAsStateWithLifecycle(),
+        onClearThumbnailCache = viewModel::clearThumbnailCache,
         onCopyToClipboard = { text ->
             scope.launch {
                 clipboardManager.setClipEntry(ClipEntry(ClipData.newPlainText("text", text)))
@@ -172,6 +174,8 @@ private fun SettingsScreenContainer(
     useForeground:  MutableState<Boolean>,
     useAsLocal:  MutableState<Boolean>,
     knownHosts: State<List<KnownHost>>,
+    thumbnailCacheSize: State<Long>,
+    onClearThumbnailCache: () -> Unit,
     onCopyToClipboard: (String) -> Unit,
     onDeleteKnownHost: (KnownHost) -> Unit,
     onTransitEdit: (RemoteConnection) -> Unit,
@@ -234,6 +238,8 @@ private fun SettingsScreenContainer(
                     openFileLimit = openFileLimit,
                     useForeground = useForeground,
                     useAsLocal = useAsLocal,
+                    thumbnailCacheSize = thumbnailCacheSize,
+                    onClearThumbnailCache = onClearThumbnailCache,
                     onShowKnownHosts = { showKnownHosts = true },
                     onShowLibraries = { showLibraries = true },
                     onStartIntent = onStartIntent,
@@ -274,6 +280,8 @@ private fun SettingsScreenContainerPreview() {
             useForeground = remember { mutableStateOf(false) },
             useAsLocal = remember { mutableStateOf(false) },
             knownHosts = remember { mutableStateOf(emptyList()) },
+            thumbnailCacheSize = remember { mutableStateOf(0L) },
+            onClearThumbnailCache = {},
             onCopyToClipboard = {},
             onDeleteKnownHost = {},
             onTransitEdit = {},

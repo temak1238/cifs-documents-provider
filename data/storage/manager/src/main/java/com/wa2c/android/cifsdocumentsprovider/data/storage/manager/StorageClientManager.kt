@@ -22,6 +22,7 @@ class StorageClientManager @Inject constructor(
     private val documentFileManager: DocumentFileManager,
     private val fileDescriptorManager: FileDescriptorManager,
     private val sshKeyManager: SshKeyManager,
+    private val thumbnailCacheManager: ThumbnailCacheManager,
 ) {
 
     /** jCIFS NG (SMB2,3) client */
@@ -77,6 +78,12 @@ class StorageClientManager @Inject constructor(
     /**
      * Close clients
      */
+    /** Thumbnail cache size in bytes (fork addition) */
+    fun getThumbnailCacheSize(): Long = thumbnailCacheManager.size()
+
+    /** Clear thumbnail cache (fork addition) */
+    fun clearThumbnailCache() = thumbnailCacheManager.clear()
+
     suspend fun closeClient() {
         clientMap.values.forEach {
             if (it.isInitialized()) it.value.close()
@@ -131,22 +138,31 @@ class StorageClientManager @Inject constructor(
         request: StorageRequest,
         onFileRelease: suspend () -> Unit
     ): ParcelFileDescriptor? {
-        return when (request.thumbnailType) {
-            ThumbnailType.IMAGE -> {
-                getFileDescriptor(
-                    request = request,
-                    mode = AccessMode.R,
-                    onFileRelease = onFileRelease
-                )
+        val type = request.thumbnailType ?: return null
+        try {
+            // Cached thumbnail (fork addition)
+            val file = getFile(request)
+            val key = thumbnailCacheManager.createKey(
+                connectionId = request.connection.id,
+                uri = request.uri,
+                size = file.size,
+                lastModified = file.lastModified,
+            )
+            return when (type) {
+                ThumbnailType.IMAGE -> {
+                    thumbnailCacheManager.getOrCreateImage(key) { temp ->
+                        ThumbnailCacheManager.copyTo(getFileDescriptor(request, AccessMode.R) {}, temp)
+                    }
+                }
+                ThumbnailType.AUDIO,
+                ThumbnailType.VIDEO -> {
+                    thumbnailCacheManager.getOrCreateMedia(key, type == ThumbnailType.VIDEO) {
+                        getFileDescriptor(request, AccessMode.R) {}
+                    }
+                }
             }
-            ThumbnailType.AUDIO,
-            ThumbnailType.VIDEO, -> {
-                fileDescriptorManager.getThumbnailDescriptor(
-                    getFileDescriptor = { getFileDescriptor(request, AccessMode.R) {} },
-                    onFileRelease = onFileRelease
-                )
-            }
-            else -> null
+        } finally {
+            onFileRelease()
         }
     }
 
